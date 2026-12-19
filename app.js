@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '1.4.0';
+const VERSION = '1.4.1';
 const API = 'https://script.google.com/macros/s/AKfycbxNcZer2Morw-kTUR2dcMKzMpACanaEd67TE0cHp6AcnLXUJ78I0I-_FyyyRlDzl25-/exec';
 const LS = { key: 'mg_key', home: 'mg_home', range: 'mg_range' };
 
@@ -143,7 +143,7 @@ function setStamp(cached) {
   if (miss >= 1) { txt = fd(h.latest.date) + ' · belum update'; label = 'Harga belum diperbarui. Ketuk untuk perbarui'; }
   if (isCached) {
     const c = JSON.parse(store.get(LS.home) || 'null');
-    if (c) { txt = 'Tersimpan ' + new Date(c.at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }); label = 'Data tersimpan, belum tersambung ke server'; }
+    if (c) { txt = 'Offline · data ' + new Date(c.at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }); label = 'Tidak tersambung ke server. Angka dari data terakhir yang dimuat'; }
   }
   st.innerHTML = '<span>' + esc(txt) + '</span>';
   st.classList.toggle('stale', miss >= 1);
@@ -591,7 +591,7 @@ async function takeShared() {
   if (!KEY) { showGate(); return; }
   show('home');
   const c = JSON.parse(store.get(LS.home) || 'null');
-  if (c && c.h) renderHome(c.h, true);
+  if (c && c.h) renderHome(c.h, false);
   load(false);
   takeShared();
   if (location.hash === '#perbarui') { history.replaceState(null, '', location.pathname); openUpd(); }
