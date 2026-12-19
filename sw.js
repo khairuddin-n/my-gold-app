@@ -1,8 +1,8 @@
 // My Gold service worker: halaman network-first (supaya rilis baru langsung terpakai),
 // aset stale-while-revalidate, font cache-first, API tidak pernah di-cache.
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 const CACHE = 'mg-' + VERSION;
-const SHELL = ['./', 'index.html', 'app.css?v=1.2.0', 'app.js?v=1.2.0', 'manifest.webmanifest', 'icon.svg', 'icon-192.png'];
+const SHELL = ['./', 'index.html', 'app.css?v=1.3.0', 'app.js?v=1.3.0', 'manifest.webmanifest', 'icon.svg', 'icon-192.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -43,14 +43,15 @@ self.addEventListener('fetch', e => {
 
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then(res => {
-      const copy = res.clone(); caches.open(CACHE).then(c => c.put('./', copy));
+      // hanya simpan halaman asli (bukan 404 saat deploy atau halaman login Wi-Fi)
+      if (res.ok && res.type === 'basic') { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./', copy)); }
       return res;
     }).catch(() => caches.match('./')));
     return;
   }
   e.respondWith(caches.open(CACHE).then(async c => {
     const hit = await c.match(req);
-    const net = fetch(req).then(res => { if (res.ok) c.put(req, res.clone()); return res; }).catch(() => hit);
+    const net = fetch(req).then(res => { if (res.ok) c.put(req, res.clone()); return res; }).catch(() => hit || Response.error());
     return hit || net;
   }));
 });
