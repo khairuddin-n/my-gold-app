@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@70..100,400..800&display=swap">
-<link rel="stylesheet" href="app.css?v=1.3.0">
+<link rel="stylesheet" href="app.css?v=1.4.0">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -98,11 +98,11 @@
     <h1>Perbarui harga</h1>
   </div></header>
   <main class="wrap">
-    <section class="sec" style="border-top:0;margin-top:12px">
+    <section class="sec shotsec" style="border-top:0;margin-top:12px">
       <div class="sh"><h2>Screenshot GMI</h2></div>
       <div class="shots">
         <span id="thumbs" style="display:contents"></span>
-        <label class="addt" for="file"><svg class="i"><use href="#i-plus"/></svg>Tambah</label>
+        <label class="addt" for="file"><svg class="i"><use href="#i-plus"/></svg><span>Tambah</span></label>
       </div>
       <input type="file" id="file" accept="image/*" multiple class="hide">
       <div class="hint" id="prog"></div>
@@ -111,6 +111,7 @@
       <div id="noKey" class="err hide">GEMINI_API_KEY belum diisi di Apps Script. Screenshot dibaca lewat OCR, atau pakai Isi manual.</div>
     </section>
     <div id="cards"></div>
+    <button class="lnk" id="manual2" type="button"><svg class="i"><use href="#i-edit"/></svg>Isi tanggal lain manual</button>
   </main>
   <div class="savebar"><div class="wrap">
     <button class="btn out" id="manual"><svg class="i"><use href="#i-edit"/></svg>Isi manual</button>
@@ -118,6 +119,6 @@
   </div></div>
 </div>
 
-<script src="app.js?v=1.3.0"></script>
+<script src="app.js?v=1.4.0"></script>
 </body>
 </html>

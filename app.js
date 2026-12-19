@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '1.3.0';
+const VERSION = '1.4.0';
 const API = 'https://script.google.com/macros/s/AKfycbxNcZer2Morw-kTUR2dcMKzMpACanaEd67TE0cHp6AcnLXUJ78I0I-_FyyyRlDzl25-/exec';
 const LS = { key: 'mg_key', home: 'mg_home', range: 'mg_range' };
 
@@ -405,6 +405,9 @@ function mergeResults(results) {
 }
 
 const exists = d => !!(H && H.dates.indexOf(d) >= 0);
+// Sama persis dengan harga tersimpan (umum: harga hari itu sudah diambil otomatis dari gmiclub.com)
+const sameAsSaved = c => !!(H && H.latest && c.date === H.latest.date && c.bb.every((v, i) => v === H.latest.prices[i]));
+const tagOf = c => exists(c.date) ? (sameAsSaved(c) ? ['exist', 'Sama'] : ['exist', 'Sudah ada']) : ['new', 'Baru'];
 function newCard(date) {
   return { id: ++uid, date, bb: Array(8).fill(0), buy: Array(8).fill(0), conflict: new Set(), overwrite: false, tried: false };
 }
@@ -419,6 +422,7 @@ function nextMissingDate() {
   return iso <= t ? iso : t;
 }
 
+$('manual2').onclick = () => $('manual').click();
 $('manual').onclick = () => {
   const date = nextMissingDate();
   let c = cards.find(x => x.date === date);
@@ -467,11 +471,11 @@ const warnsHtml = w => w.map(x => `<div class="${x.bad ? 'bad' : ''}">${esc(x.t)
 
 function renderCards() {
   $('cards').innerHTML = cards.map(c => {
-    const { w, flag, ref } = check(c), ex = exists(c.date);
+    const { w, flag, ref } = check(c), ex = exists(c.date), tg = tagOf(c);
     return `<section class="sec dcard" data-card="${c.id}">
       <div class="dh">
         <input type="date" value="${c.date}" max="${todayIso()}" data-f="date" aria-label="Tanggal harga">
-        <span class="tag ${ex ? 'exist' : 'new'}">${ex ? 'Sudah ada' : 'Baru'}</span>
+        <span class="tag ${tg[0]}">${tg[1]}</span>
         <button class="ib" data-f="del" aria-label="Hapus tanggal ini"><svg class="i"><use href="#i-del"/></svg></button>
       </div>
       <label class="buy1">Beli 1 g<input inputmode="numeric" enterkeyhint="next" aria-label="Harga beli 1 gram" value="${c.buy[0] ? fmt(c.buy[0]) : ''}" placeholder="opsional" data-f="buy"></label>
@@ -479,7 +483,7 @@ function renderCards() {
       ${SIZES.map((g, i) => `<tr class="${rowCls(c, i, flag)}">${rowHtml(c, i, flag, ref)}</tr>`).join('')}
       </tbody></table>
       <div class="warns">${warnsHtml(w)}</div>
-      ${ex ? `<label class="opt"><input type="checkbox" data-f="ow" ${c.overwrite ? 'checked' : ''}>Timpa harga yang sudah tersimpan</label>` : ''}
+      ${ex ? `<label class="opt${sameAsSaved(c) ? ' hide' : ''}"><input type="checkbox" data-f="ow" ${c.overwrite ? 'checked' : ''}>Timpa harga yang sudah tersimpan</label>` : ''}
     </section>`;
   }).join('');
 
@@ -520,13 +524,21 @@ function refreshCard(el, c) {
     chg.innerHTML = d == null ? '' : tri(d) + sgn(d);
   });
   el.querySelector('.warns').innerHTML = warnsHtml(w);
+  const tg = tagOf(c), t = el.querySelector('.tag');
+  t.className = 'tag ' + tg[0]; t.textContent = tg[1];
+  const opt = el.querySelector('.opt'); if (opt) opt.classList.toggle('hide', sameAsSaved(c));
+  updateSaveBar();
 }
 
 const savable = () => cards.filter(c => !exists(c.date) || c.overwrite);
 function updateSaveBar() {
-  const n = savable().length;
+  const list = savable(), n = list.length;
   $('save').disabled = !n;
-  $('save').textContent = n > 1 ? `Simpan ${n} tanggal` : 'Simpan';
+  $('save').textContent = n > 1 ? `Simpan ${n} tanggal`
+    : n === 1 ? 'Simpan ' + fd(list[0].date)
+    : cards.length && cards.every(sameAsSaved) ? 'Sudah tersimpan' : 'Simpan';
+  // Ada kartu → layar konfirmasi: tombol Simpan penuh, Tambah & Isi manual turun jadi tautan kecil
+  $('upd').classList.toggle('confirm', cards.length > 0);
 }
 
 $('save').onclick = async () => {
@@ -549,7 +561,7 @@ $('save').onclick = async () => {
   } catch (e) {
     snack('Gagal menyimpan: ' + e.message);
   }
-  btn.textContent = 'Simpan'; updateSaveBar();
+  updateSaveBar();
 };
 
 // ---------- Terima screenshot yang dibagikan (Web Share Target) ----------

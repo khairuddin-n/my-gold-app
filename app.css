@@ -209,3 +209,14 @@ main{ padding-bottom:calc(32px + env(safe-area-inset-bottom)); }
 #upd main{ padding-bottom:calc(136px + env(safe-area-inset-bottom)); }
 .trace{ font-size:var(--fs-xs); color:var(--ink3); margin-top:4px; }
 .trace:empty{ display:none; }
+
+/* Layar konfirmasi (setelah screenshot terbaca / kartu ada): satu tombol Simpan, sisanya tautan kecil */
+.lnk{ display:none; align-items:center; gap:8px; min-height:44px; margin-top:16px; padding:0; border:0; background:none; font-size:var(--fs-s); font-weight:600; color:var(--ink2); }
+#upd.confirm .lnk{ display:inline-flex; }
+#upd.confirm #manual{ display:none; }
+#upd.confirm .shotsec .sh{ display:none; }
+#upd.confirm .shots{ align-items:center; }
+#upd.confirm .thumb{ width:40px; height:70px; border-radius:4px; }
+#upd.confirm .addt{ width:auto; height:44px; flex-direction:row; padding:0 12px; border-width:1px; border-radius:22px; font-size:var(--fs-s); color:var(--ink2); }
+#upd.confirm .addt .i{ width:16px; height:16px; }
+#upd.confirm .dcard:first-child{ margin-top:16px; }
