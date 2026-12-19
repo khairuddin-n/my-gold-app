@@ -19,7 +19,7 @@ try { var t = localStorage.getItem('mg_theme'); if (t === 'light' || t === 'dark
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
-<link rel="stylesheet" href="app.css?v=1.1.5">
+<link rel="stylesheet" href="app.css?v=1.2.0">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -46,9 +46,11 @@ try { var t = localStorage.getItem('mg_theme'); if (t === 'light' || t === 'dark
 <div id="gate" class="gate hide">
   <svg class="mark" style="color:var(--ink)" aria-hidden="true"><use href="#i-mark"/></svg>
   <h1>My Gold</h1>
-  <p>Buka lewat link pribadi, atau tempel kuncinya di sini.</p>
-  <input id="keyIn" type="password" autocomplete="off" placeholder="Kunci" aria-label="Kunci">
-  <button class="btn fill" id="keyGo">Masuk</button>
+  <form id="gateForm" class="gate-form" autocomplete="on">
+    <input type="text" name="username" autocomplete="username" value="my-gold" hidden>
+    <input id="keyIn" name="password" type="password" autocomplete="current-password" placeholder="Sandi" aria-label="Sandi">
+    <button class="btn fill" id="keyGo" type="submit">Masuk</button>
+  </form>
 </div>
 
 <!-- ============ BERANDA ============ -->
@@ -134,6 +136,6 @@ try { var t = localStorage.getItem('mg_theme'); if (t === 'light' || t === 'dark
   </div></div>
 </div>
 
-<script src="app.js?v=1.1.5"></script>
+<script src="app.js?v=1.2.0"></script>
 </body>
 </html>

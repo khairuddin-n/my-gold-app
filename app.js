@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '1.1.5';
+const VERSION = '1.2.0';
 const API = 'https://script.google.com/macros/s/AKfycbxNcZer2Morw-kTUR2dcMKzMpACanaEd67TE0cHp6AcnLXUJ78I0I-_FyyyRlDzl25-/exec';
 const LS = { key: 'mg_key', home: 'mg_home', range: 'mg_range' };
 
@@ -49,7 +49,7 @@ async function apiT(ms, fn, ...args) {
   } finally { clearTimeout(timer); }
   const j = await r.json().catch(() => ({ ok: false, error: 'Respons server tidak terbaca' }));
   if (!j.ok) {
-    if (/Kunci tidak valid/.test(j.error)) { store.del(LS.key); KEY = null; showGate(); }
+    if (/Kunci tidak valid/.test(j.error) && !gateBusy) { store.del(LS.key); KEY = null; showGate(); }
     throw new Error(j.error);
   }
   return j.data;
@@ -69,13 +69,41 @@ window.addEventListener('popstate', () => { if (view === 'upd') show('home'); })
 $('fab').onclick = openUpd;
 $('back').onclick = () => history.back();
 
-function showGate() { show('gate'); setTimeout(() => $('keyIn').focus(), 50); }
-$('keyGo').onclick = () => {
-  const k = $('keyIn').value.trim();
-  if (k.length < 20) { snack('Kunci terlalu pendek'); return; }
-  KEY = k; store.set(LS.key, k); show('home'); load(true);
-};
-$('keyIn').onkeydown = e => { if (e.key === 'Enter') $('keyGo').click(); };
+// Masuk pakai sandi (atau kunci panjang lama). Sandi disimpan ke pengelola sandi browser,
+// jadi setelah riwayat/data situs dihapus, browser bisa mengisi atau langsung memasukkannya lagi.
+const CRED_ID = 'my-gold';
+let gateBusy = false;
+function showGate() {
+  show('gate');
+  setTimeout(() => $('keyIn').focus(), 50);
+  if (window.PasswordCredential && navigator.credentials) {
+    navigator.credentials.get({ password: true, mediation: 'optional' })
+      .then(c => { if (c && c.password && !KEY) { $('keyIn').value = c.password; login(c.password, false); } })
+      .catch(() => {});
+  }
+}
+async function login(k, remember) {
+  if (gateBusy) return;
+  if (k.length < 6) { snack('Sandi terlalu pendek'); return; }
+  gateBusy = true; $('keyGo').disabled = true;
+  KEY = k;
+  try {
+    const h = await api('getHome');
+    store.set(LS.key, k);
+    store.set(LS.home, JSON.stringify({ at: Date.now(), h }));
+    loadedAt = Date.now();
+    if (remember && window.PasswordCredential && navigator.credentials) {
+      navigator.credentials.store(new PasswordCredential({ id: CRED_ID, password: k, name: 'My Gold' })).catch(() => {});
+    }
+    show('home'); renderHome(h, false); takeShared();
+  } catch (e) {
+    KEY = null;
+    snack(/Kunci tidak valid/.test(e.message) ? 'Sandi salah' : e.message);
+    if (view !== 'gate') showGate();
+  }
+  gateBusy = false; $('keyGo').disabled = false;
+}
+$('gateForm').onsubmit = e => { e.preventDefault(); login($('keyIn').value.trim(), true); };
 
 // ---------- Beranda ----------
 let H = null, range = +(store.get(LS.range) || 90), loading = false, loadedAt = 0;

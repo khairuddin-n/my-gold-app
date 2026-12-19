@@ -208,6 +208,7 @@ main{ padding-bottom:calc(96px + env(safe-area-inset-bottom)); }
 .gate .mark{ width:48px; height:48px; }
 .gate h1{ margin:8px 0 0; font-size:var(--fs-l); }
 .gate p{ margin:0; color:var(--ink2); }
+.gate-form{ display:flex; flex-direction:column; gap:14px; }
 .gate input{ height:48px; border:1.5px solid var(--ink); border-radius:6px; padding:0 12px; background:transparent; }
 
 .snack{ position:fixed; left:16px; right:16px; bottom:calc(84px + env(safe-area-inset-bottom)); max-width:528px; margin:0 auto; background:var(--ink); color:var(--paper); padding:13px 16px; border-radius:6px; font-size:var(--fs-b); box-shadow:0 6px 18px rgba(0,0,0,.25); opacity:0; transform:translateY(6px); transition:opacity .2s, transform .2s cubic-bezier(.2,.8,.2,1); pointer-events:none; z-index:9; }
